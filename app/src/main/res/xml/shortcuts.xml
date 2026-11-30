@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="open_vault" android:enabled="true"
+        android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_vault">
+        <intent android:action="com.md.gallery.OPEN_VAULT"
+            android:targetPackage="com.md.gallery" android:targetClass="com.md.gallery.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="open_screenshots" android:enabled="true"
+        android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_screenshots">
+        <intent android:action="com.md.gallery.OPEN_SCREENSHOTS"
+            android:targetPackage="com.md.gallery" android:targetClass="com.md.gallery.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="open_favorites" android:enabled="true"
+        android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_favorites">
+        <intent android:action="com.md.gallery.OPEN_FAVORITES"
+            android:targetPackage="com.md.gallery" android:targetClass="com.md.gallery.MainActivity" />
+    </shortcut>
+</shortcuts>

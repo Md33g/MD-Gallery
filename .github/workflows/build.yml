@@ -1,0 +1,77 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main, develop]
+    tags: ["v*.*.*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed only to attach the APK to a GitHub Release on tag pushes
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      # Uses a pinned Gradle so the repo needs no wrapper jar. (Run `gradle wrapper` locally to add one.)
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Lint (non-blocking in phase 1)
+        run: gradle lintDebug
+        continue-on-error: true
+
+      - name: Unit tests
+        run: gradle testDebugUnitTest
+
+      - name: Build debug APK
+        run: >
+          gradle assembleDebug
+          -PversionCode=${{ github.run_number }}
+          -PversionName=1.0.${{ github.run_number }}
+
+      - name: Name the APK
+        run: |
+          mv app/build/outputs/apk/debug/app-debug.apk "md-gallery-1.0.${{ github.run_number }}.apk"
+
+      - name: Changelog
+        run: |
+          PREV=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -n1)
+          git log --pretty=format:"- %s" "$PREV"..HEAD > CHANGELOG.txt
+          cat CHANGELOG.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: md-gallery-apk
+          path: md-gallery-*.apk
+          retention-days: 90
+
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: md-gallery-*.apk
+          body_path: CHANGELOG.txt
+          make_latest: true

@@ -1,0 +1,9 @@
+local.properties
+.gradle/
+build/
+.idea/
+*.iml
+*.hprof
+*.jks
+*.keystore
+CHANGELOG.txt

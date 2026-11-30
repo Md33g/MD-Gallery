@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">MD Gallery</string>
+    <string name="sc_vault">Open Vault</string>
+    <string name="sc_screenshots">Open Screenshots</string>
+    <string name="sc_favorites">Open Favorites</string>
+    <string name="sc_search">Search</string>
+</resources>
