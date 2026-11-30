@@ -24,15 +24,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
 
+      # The default package list ("tools platform-tools") no longer exists in sdkmanager and
+      # fails the step, so install nothing here: this action only accepts the SDK licenses.
       - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
 
       - name: Install SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       # Uses a pinned Gradle so the repo needs no wrapper jar. (Run `gradle wrapper` locally to add one.)
       - uses: gradle/actions/setup-gradle@v4
