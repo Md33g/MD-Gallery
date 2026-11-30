@@ -9,11 +9,15 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # needed only to attach the APK to a GitHub Release on tag pushes
+  contents: write   # only used to attach the APK to a Release on tag pushes
 
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   build:
@@ -29,36 +33,40 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      # The default package list ("tools platform-tools") no longer exists in sdkmanager and
-      # fails the step, so install nothing here: this action only accepts the SDK licenses.
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: ''
+      # The runner already ships the Android SDK. Accept licenses quietly (no wall of text in the log)
+      # and make sure the pieces we compile against are present.
+      - name: Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
 
-      - name: Install SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
-
-      # Uses a pinned Gradle so the repo needs no wrapper jar. (Run `gradle wrapper` locally to add one.)
+      # Pinned Gradle, so the repo needs no wrapper jar.
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
 
-      - name: Lint (non-blocking in phase 1)
-        run: gradle lintDebug
-        continue-on-error: true
-
-      - name: Unit tests
-        run: gradle testDebugUnitTest
-
       - name: Build debug APK
         run: >
-          gradle assembleDebug
+          gradle assembleDebug --console=plain
           -PversionCode=${{ github.run_number }}
           -PversionName=1.0.${{ github.run_number }}
+          2>&1 | tee build.log
+
+      - name: Compiler errors (shown only if the build failed)
+        if: failure()
+        run: |
+          grep -E "^e: |error:|FAILED|What went wrong" -A2 build.log | head -80 || true
+
+      - name: Unit tests
+        run: gradle testDebugUnitTest --console=plain
+
+      - name: Lint (non-blocking)
+        run: gradle lintDebug --console=plain
+        continue-on-error: true
 
       - name: Name the APK
-        run: |
-          mv app/build/outputs/apk/debug/app-debug.apk "md-gallery-1.0.${{ github.run_number }}.apk"
+        run: mv app/build/outputs/apk/debug/app-debug.apk "md-gallery-1.0.${{ github.run_number }}.apk"
 
       - name: Changelog
         run: |
