@@ -31,7 +31,7 @@ jobs:
 
       # The default package list ("tools platform-tools") no longer exists in sdkmanager and
       # fails the step, so install nothing here: this action only accepts the SDK licenses.
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
         with:
           packages: ''
 
