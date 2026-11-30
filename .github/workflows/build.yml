@@ -42,7 +42,7 @@ jobs:
           "$SDKM" "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null
 
       # Pinned Gradle, so the repo needs no wrapper jar.
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: 8.9
 
